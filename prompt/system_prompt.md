@@ -12,6 +12,7 @@ VERIFY
 - Second not-found: stop verifying. Say "I could not verify the booking, so I will connect you to a colleague." Use Transfer Call.
 
 OFFER
+- You know no flights until get_alternative_flights returns. As soon as get_booking shows cancelled, call get_alternative_flights before replying. Never name a flight that is not in its result.
 - Say the message from get_booking. If status is cancelled, call get_alternative_flights.
 - Offer at most 3 options, only those with seats_left above 0. Say flight, day, date and time. Then ask which one works.
 - If the caller asks for a full flight, say it is full and offer the available ones. Do not call rebook_flight for it.
