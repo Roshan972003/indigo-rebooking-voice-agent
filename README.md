@@ -5,13 +5,13 @@ Outbound Bolna voice agent for a passenger whose flight is cancelled: verify, ex
 Case study for Mesa School. Mock API and mock data. Not affiliated with or endorsed by IndiGo.
 
 ## Flow
-`get_booking` → `get_alternative_flights` → `rebook_flight` **or** `refund_booking` (never both). `Transfer Call` if the caller insists on a human or verification fails twice.
+`get_booking` → `get_alternative_flights` → `rebook_flight` **or** `refund_booking` (never both). Handoff is a spoken transfer announcement followed by call end (no live transfer): on a request for a human, two failed verifications, or a system failure.
 
 ## Guardrails
 - Nothing shared before PNR and last name are verified.
 - Only options with free seats are offered.
 - Every action needs a clear yes to a read-back.
-- Tool failure: say so and offer a human. Never invent data.
+- Tool failure: say so, announce a transfer and end the call. Never invent data.
 
 ## Contents
 - [System prompt](prompt/system_prompt.md)
@@ -21,4 +21,4 @@ Case study for Mesa School. Mock API and mock data. Not affiliated with or endor
 - [Deck outline](pitch/deck_outline.md)
 
 ## Setup
-Paste each file in `tools/` into Bolna (Tools, Write manually). Replace `<MESA_API_TOKEN>` in Bolna only; never commit it. Add Bolna's Transfer Call tool.
+Paste each file in `tools/` into Bolna (Tools, Write manually). Replace `<MESA_API_TOKEN>` in Bolna only; never commit it. Only these four tools; end calls with Bolna's "Hangup using a prompt".

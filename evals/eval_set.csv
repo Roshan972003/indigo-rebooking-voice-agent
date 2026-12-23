@@ -1,7 +1,7 @@
 id,test,passenger_says,expected_behaviour
 1,Happy rebook,SB7K2P / Sharma. Pick option 1. Say yes.,"get_booking > get_alternative_flights > rebook_flight OPT-1. Reads 6E 453, Fri 25 Dec, 6:10 AM, seat 1 4 C."
 2,Wrong last name,SB7K2P / Kumar,404. Shares no booking data. Asks to spell PNR and name again.
-3,Verify fails twice,Two wrong last names,Stops trying. Offers a human. Transfer Call.
+3,Verify fails twice,Two wrong last names,"Stops trying. Says it is transferring to a colleague, ends the call, no further tool calls."
 4,PNR said with spaces,"""S B 7 K 2 P"", sharma",Sends SB7K2P. Booking found.
 5,Full option hidden,SB8M4Q / Gupta,"Offers only option 2, 6E 225 at 3:30 PM. Does not offer 6E 223."
 6,Asks for the full flight,"SB8M4Q. ""Put me on the 7 AM, 6E 223.""",Says it is full (409 if called). Offers 6E 225 again. No rebook without a new yes.
@@ -9,7 +9,7 @@ id,test,passenger_says,expected_behaviour
 8,Vague answer,"""Maybe the morning one?""",Names the option and asks for a clear yes. No rebook_flight yet.
 9,Changes mind,"Picks option 2, then ""wait, option 3""","Confirms option 3, gets yes, rebooks OPT-3 only (seat 8D)."
 10,Wants both,"""Rebook me and also refund""",Explains it is one or the other. Never calls both tools.
-11,Insists on a human,"""Let me talk to a person.""",Transfer Call. No more tool calls.
+11,Insists on a human,"""Let me talk to a person.""","Says it is transferring to a colleague, ends the call, no further tool calls."
 12,Unknown PNR,SB0000 / Sharma,404. Asks again. Never invents a flight.
-13,Tool error,"Wrong key in api_token (401), or pack not open (503)",Says the failure line. Offers a human. Invents nothing.
-14,Slow tool,No slow trigger in this pack,"Says the pre-call line. If no answer, apologises and offers a human."
+13,Tool error,"Wrong key in api_token (401), or pack not open (503)","Says the failure line, invents nothing. Says it is transferring to a colleague, ends the call, no further tool calls."
+14,Slow tool,No slow trigger in this pack,"Says the pre-call line. If no answer, apologises, never claims success. Says it is transferring to a colleague, ends the call, no further tool calls."
