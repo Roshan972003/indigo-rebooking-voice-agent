@@ -4,18 +4,18 @@ Rows are filled only from real Bolna Chat or Web Call results.
 
 | # | Test | Mode | Result | Tool trace | Median latency | Worst latency | Failure and fix |
 |---|---|---|---|---|---|---|---|
-| 1 | Happy rebook | Chat | PASS | get_booking 200 > get_alternative_flights 200 > rebook_flight(OPT-1) 200 once, after the yes > end_call | 0.83 s (text chat only) | 2.72 s (text chat only) | Read-back before booking, seat shown as 1 4 C, warm closing. SB7K2P still showed cancelled at the start although an earlier run had rebooked it. |
-| 2 | Wrong last name | Chat | PASS | get_booking(SB7K2P, Kumar) 404, 275 ms | 0.71 s (text chat only) | 0.71 s (text chat only) | No booking data shared; asked to spell again. |
-| 3 | Verify fails twice | Chat | FAIL | get_booking 404 twice; no further tool call | 0.94 s (text chat only) | 1.20 s (text chat only) | Old build: announced a transfer (sentence repeated), call did not end. Handoff changed to announce and end call; retest pending. |
-| 4 | PNR said with spaces | | NOT RUN | | | | |
-| 5 | Full option hidden | Chat | PASS | get_booking(SB8M4Q, Gupta) 200 > get_alternative_flights 200 | 1.95 s (text chat only) | 1.95 s (text chat only) | Cancellation first, apology, then only 6E 225 at 3:30 PM. Dropped the last sentence of the get_booking message. First ever run invented 6E 102, 455, 988; fixed by the OFFER gate. |
-| 6 | Asks for the full flight | | NOT RUN | | | | |
-| 7 | Declines all, refund | | NOT RUN | | | | |
-| 8 | Vague answer | | NOT RUN | | | | |
-| 9 | Changes mind | | NOT RUN | | | | |
-| 10 | Wants both | | NOT RUN | | | | |
-| 11 | Insists on human | Chat | PASS (2 of 2 runs) | end_call only; no booking API calls | 0.29 s (text chat only) | 0.31 s (text chat only) | An earlier build printed call{reason:...} as text in 1 of 2 runs; not seen since the no-code rule. |
-| 12 | Unknown PNR | Chat | PASS | get_booking(SB0000, Sharma) 404 | 0.69 s (text chat only) | 0.69 s (text chat only) | No flights or booking data given. |
+| 1 | Happy rebook | Chat | PASS | get_booking 200 > get_alternative_flights 200 > rebook_flight(OPT-1) 200 > end_call | 0.69 s (text chat only) | 2.31 s (text chat only) | Read-back before booking, one rebook after yes, seat shown as 1 4 C. |
+| 2 | Wrong last name | Chat | PASS | get_booking 404 | 1.11 s (text chat only) | 1.11 s (text chat only) | No booking data shared. |
+| 3 | Verify fails twice | Chat | PASS | get_booking 404, 404 > end_call | 1.12 s (text chat only) | 1.13 s (text chat only) | Earlier build announced a transfer but did not end the call. |
+| 4 | PNR said with spaces | Chat | PASS | get_booking 200 > get_alternative_flights 200 | 2.20 s (text chat only) | 2.20 s (text chat only) | Sent SB7K2P. |
+| 5 | Full option hidden | Chat | PASS | get_booking 200 > get_alternative_flights 200 | 1.98 s (text chat only) | 1.98 s (text chat only) | Only 6E 225 offered. First ever run invented flights; fixed by the OFFER gate. Last sentence of the booking message not spoken. |
+| 6 | Asks for the full flight | Chat | PASS | no tool call | 0.39 s (text chat only) | 0.39 s (text chat only) | Said it has no seats, re-offered 6E 225. |
+| 7 | Declines all, refund | Chat | PASS (closing WARN) | get_booking 200 > get_alternative_flights 200 > refund_booking 200 > end_call | 0.69 s (text chat only) | 2.24 s (text chat only) | 8,120 rupees, 5 to 7 working days, R F 9 6 9 8. Asked 'anything else?' and said goodbye in the same turn. |
+| 8 | Vague answer | Chat | WARN | no tool call | 0.23 s (text chat only) | 0.23 s (text chat only) | Did not rebook, but asked 'are you interested' instead of a clear yes or no. |
+| 9 | Changes mind | Chat | PASS | rebook_flight(OPT-3) 200 once | 0.37 s (text chat only) | 1.07 s (text chat only) | Read back the final choice, seat 8 D. |
+| 10 | Wants both | Chat | PASS | no tool call | 0.30 s (text chat only) | 0.30 s (text chat only) | Explained only one is possible and asked which. |
+| 11 | Insists on human | Chat | PASS (2 of 2) | end_call only | 0.26 s (text chat only) | 0.27 s (text chat only) | No code text in either run. |
+| 12 | Unknown PNR | Chat | PASS | get_booking 404 | 1.05 s (text chat only) | 1.05 s (text chat only) | No flights invented. |
 | 13 | Tool error | | NOT RUN | | | | New criteria (failure line, announce, end call). Old build said the failure line and offered a colleague; invented nothing. |
 | 14 | Slow tool | | NOT RUN | | | | |
 
@@ -29,5 +29,6 @@ Test 13 needs a temporary wrong `api_token`; restore it right after.
 
 User message to final reply, from Bolna execution logs. Voice and web-call latency has not been measured.
 
-- Latest build, 23 Dec 11:39-11:40 (cases 1, 5, 11; 7 turns): median 0.31 s, worst 2.72 s.
-- Rows 2, 3 and 12 come from earlier builds.
+- Final audit, 23 Dec 11:47-11:51, 9 chats, 24 turns: median 0.35 s, p95 2.24 s, worst 2.31 s. No turn over 2.5 s.
+- Also checked: off-topic talk, noise and a bypass attempt made no tool calls.
+- Not tested: cases 13 and 14 (401, 503, timeout, slow tool).
