@@ -1,6 +1,6 @@
 # Test log
 
-No agent calls have been run yet. Rows are filled only from real Bolna Chat or Web Call results.
+Rows are filled only from real Bolna Chat or Web Call results.
 
 | # | Test | Mode | Result | Tool trace | Median latency | Worst latency | Failure and fix |
 |---|---|---|---|---|---|---|---|
@@ -16,7 +16,7 @@ No agent calls have been run yet. Rows are filled only from real Bolna Chat or W
 | 10 | Wants both | | NOT RUN | | | | |
 | 11 | Insists on a human | | NOT RUN | | | | |
 | 12 | Unknown PNR | | NOT RUN | | | | |
-| 13 | Tool error | | NOT RUN | | | | |
+| 13 | Tool error | Chat | PASS (reply only) | Not checked in Call History | Not measured | Not measured | `api_token` still held the placeholder. Agent said the failure line, offered a colleague, invented nothing. |
 | 14 | Slow tool | | NOT RUN | | | | |
 
 ## API pre-check (read-only, 23 Dec, not an agent test)
